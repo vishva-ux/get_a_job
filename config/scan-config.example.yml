@@ -1,0 +1,124 @@
+# ==============================================================================
+# getajob — Scan & Autopilot Apply Configuration
+# Copy to config/scan-config.yml or run: npm run onboard
+#
+# Quick commands:
+#   /scan config                       → view current settings
+#   /scan config time_posted 24h       → only jobs posted in last 24 hours
+#   /scan config job_titles "Data Analyst, Business Analyst"
+#   /scan config portals "linkedin,naukri,wellfound,ats"
+#   /scan config locations "Bengaluru, Chennai, Remote"
+#   npm run scan:config -- urls        → print ready-to-use search URLs
+# ==============================================================================
+
+# Primary apply engine: BrowserOS Neo (live authenticated browser)
+# Secondary channel: Direct ATS portals (Greenhouse, Ashby, Lever, Workday)
+apply_engine:
+  primary: "browseros-neo"
+  secondary: "ats"
+  stop_before_submit: true   # Always pause for final human review before Submit
+  triple_check_contact: true # Verify country code, phone, address, and PDF before stop
+
+# How recent job postings must be.
+# Accepted: 6h, 12h, 24h, 1d, 3d, 7d, 14d, 30d
+time_posted: "24h"
+
+# Target job titles to search for (used in LinkedIn, Naukri, Wellfound, and secondary ATS filter)
+job_titles:
+  - "Business Operations Analyst"
+  - "Operations Analyst"
+  - "Business Analyst"
+  - "Data Analyst"
+  - "Product Operations Associate"
+
+# Preferred locations (use "Remote" for remote roles)
+locations:
+  - "Remote"
+
+# Locations to never include (optional)
+excluded_locations: []
+
+# Allowed work modes: onsite, hybrid, remote
+work_modes:
+  - "onsite"
+  - "hybrid"
+  - "remote"
+
+# Experience range in years
+experience:
+  min: 0
+  max: 1
+  include_unstated: true
+
+# Compensation floor (optional — set min_amount: 0 to disable)
+compensation:
+  currency: "INR"       # INR, USD, EUR, GBP, etc.
+  min_amount: 0         # Annual amount (e.g. 500000 for 5 LPA, 80000 for $80k)
+  startup_flex_min: 0   # Optional lower floor for high-growth startups
+
+# Minimum fit score out of 5.0 (roles below this are skipped)
+min_score: 4.0
+
+# Minimum fresh roles target per BrowserOS Neo sweep
+target_fresh_per_sweep: 10
+
+# Job portals in priority order.
+# Primary: BrowserOS Neo live portals (linkedin, naukri, wellfound, instahyre, unstop, cutshort)
+# Secondary: Direct ATS boards (ats)
+portals:
+  linkedin:
+    enabled: true
+    priority: 1
+    engine: "browseros-neo"
+    include_easy_apply: true
+    include_external: true
+    sort_by: "recent"       # recent | relevant
+  naukri:
+    enabled: true
+    priority: 2
+    engine: "browseros-neo"
+    experience_param: 0     # 0 = fresher / 0-1 yr (maps to Naukri ?experience=0)
+  wellfound:
+    enabled: true
+    priority: 3
+    engine: "browseros-neo"
+  instahyre:
+    enabled: false
+    priority: 4
+    engine: "browseros-neo"
+  unstop:
+    enabled: false
+    priority: 5
+    engine: "browseros-neo"
+  cutshort:
+    enabled: false
+    priority: 6
+    engine: "browseros-neo"
+  ats:
+    enabled: true
+    priority: 7
+    engine: "secondary"
+    description: "Secondary: Direct ATS boards via portals.yml (Greenhouse, Ashby, Lever, Workday)"
+
+# Exclusions (never show, queue, or apply)
+exclusions:
+  companies: []             # e.g. ["ExampleCorp"]
+  role_keywords: []         # e.g. ["Cold Calling", "Telesales", "Field Sales"]
+  banned_portals: []        # e.g. ["internshala.com"]
+
+# Automated recurring scan settings (used by /scan auto)
+auto_scan:
+  enabled: false
+  cron: "15,45 * * * *"     # Every 30 min at :15 and :45
+  timezone: "UTC"           # e.g. "Asia/Kolkata", "America/New_York", "Europe/London"
+  fresh_first: true         # Always prioritize newest high-fit arrivals in pipeline
+
+# Daily Naukri profile activity refresh (used by /naukri refresh)
+# Keeps your profile status "Active Today" by toggling & re-saving a Key Skill in BrowserOS Neo.
+naukri_refresh:
+  enabled: true
+  time: "09:00"             # Local time (HH:MM, 24-hour format)
+  timezone: "Asia/Kolkata"
+  profile_url: "https://www.naukri.com/mnjuser/profile"
+  # Optional: skill name to toggle off and immediately re-add (leave empty to pick any existing skill)
+  skill_to_toggle: ""
